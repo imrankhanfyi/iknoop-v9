@@ -58,7 +58,17 @@ protocol probes, or AI Coach (the latter conflicts with this fork's permanent ze
 The tracker-recovery plist under `workspace/recovery/` remains deliberately untracked because it
 contains personal health/medication tracker data.
 
-## NEXT PICKUP — `workspace/noop-phone/` v2 (in progress 2026-11-18)
+## NEXT PICKUP — strap→iPhone direct test (started 2026-11-30)
+
+Plan and pass/fail rules: Claude project memory `noop-direct-phone-plan.md`. State as of 2026-11-30 ~13:30:
+- The Mac DB was fully caught up at 13:19:35 (gravity frontier = wall time). The strap was then paired to
+  upstream **v12.0.0 NOOPiOS**, sideloaded via AltStore. History import was skipped.
+- Mac NOOP has been quit and **removed from login items** (re-add: System Settings → General → Login Items).
+- **Phone-publish LaunchAgent paused**: `launchctl disable` + `bootout`. Plist untouched. Undo with
+  `launchctl enable gui/$(id -u)/com.noopapp.noop-phone-publish && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.noopapp.noop-phone-publish.plist`.
+- Mac stall evidence (bond loop before relaunch): `workspace/recovery/strap-log-2026-11-29-bond-loop.txt`.
+
+## `workspace/noop-phone/` v2 (in progress 2026-11-18; superseded if the phone test passes)
 
 Spec: `docs/superpowers/specs/2026-11-18-noop-phone-v2-design.md`. Handoff: `workspace/noop-phone/README.md`.
 Decision: the phone viewer replaces the desktop app for Imran's daily use (sleep, workouts, HRV/RHR trends,
