@@ -69,8 +69,10 @@ Plan and pass/fail rules: Claude project memory `noop-direct-phone-plan.md`. Sta
 - Mac stall evidence (bond loop before relaunch): `workspace/recovery/strap-log-2026-11-29-bond-loop.txt`.
 - **2026-12-03 result (Imran's report, informal — no nightly checks):** wake time updates "definitely more
   promptly" than the Mac did; the app feels faster and more responsive; battery: one unplugged night went **70% → ~50%
-  (~20%)**, over the ≤~10% rule fixed in advance. Read: wake criterion PASS; battery criterion MISSED as
-  written. NOOP's share of that drop is not yet known (Settings → Battery, per-app list). AltStore's 7-day signature from the ~Nov 30 install
+  (~20%)**, over the ≤~10% rule fixed in advance. NOOP's own share, from iOS Battery screenshots
+  taken 12-03 10:28: about 5% (Mon), 9% (Tue 12/1), 10% (Wed) for the whole day, and 4% for Thu up to 10:28. That's
+  at most ~10% per 24 h, so NOOP is a minority of the ~20% drop → **gate PASSED** (rule: small share = other cause).
+  The percentage could be share of usage or share of capacity; either reading passes. AltStore's 7-day signature from the ~Nov 30 install
   runs out around **Dec 7**: export the phone's `.noopbak` before switching to SideStore or re-signing.
 
 ## `workspace/noop-phone/` v2 (in progress 2026-11-18; superseded if the phone test passes)
