@@ -28,7 +28,10 @@ enum UpdateAvailability {
     /// after onboarding and the Terms gate. Nothing about the user is sent, nothing is uploaded, and no
     /// data leaves the device — the offline promise is about the user's HEALTH DATA, and that is
     /// untouched. Anyone who disagrees turns it off in Settings, and it then makes no request at all.
-    static let defaultEnabled = true
+    ///
+    /// Fork patch (ios/v12-direct): OFF. This build carries no network entitlement on macOS and must make
+    /// no automatic request on iOS (audited with App Privacy Report); updates are pulled by hand.
+    static let defaultEnabled = false
 
     /// Once a day. The thing being watched moves on the order of days-to-weeks, so anything tighter spends
     /// requests (and a little battery) to learn nothing.
