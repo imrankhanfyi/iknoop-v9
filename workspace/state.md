@@ -67,6 +67,11 @@ Plan and pass/fail rules: Claude project memory `noop-direct-phone-plan.md`. Sta
 - **Phone-publish LaunchAgent paused**: `launchctl disable` + `bootout`. Plist untouched. Undo with
   `launchctl enable gui/$(id -u)/com.noopapp.noop-phone-publish && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.noopapp.noop-phone-publish.plist`.
 - Mac stall evidence (bond loop before relaunch): `workspace/recovery/strap-log-2026-11-29-bond-loop.txt`.
+- **2026-12-03 result (Imran's report, informal — no nightly checks):** wake time updates "definitely more
+  promptly" than the Mac did; the app feels faster and more responsive; battery: one unplugged night went **70% → ~50%
+  (~20%)**, over the ≤~10% rule fixed in advance. Read: wake criterion PASS; battery criterion MISSED as
+  written. NOOP's share of that drop is not yet known (Settings → Battery, per-app list). AltStore's 7-day signature from the ~Nov 30 install
+  runs out around **Dec 7**: export the phone's `.noopbak` before switching to SideStore or re-signing.
 
 ## `workspace/noop-phone/` v2 (in progress 2026-11-18; superseded if the phone test passes)
 
