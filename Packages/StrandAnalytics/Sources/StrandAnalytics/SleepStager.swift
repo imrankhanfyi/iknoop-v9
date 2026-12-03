@@ -81,6 +81,17 @@ public enum SleepStager {
     /// Minimum plausible mean HR (bpm) for a bin to qualify. A dropout-driven sub-physiological
     /// dip cannot become the floor.
     public static let rhrMinPlausibleBpm: Double = 25
+    /// Fork patch (re-port of fork commit 37fa3640): night-relative RR-density gate. A bin that clears
+    /// the #1943 gate may WIN the floor only if its R-R density (R-R count / HR-sample count) is
+    /// ≥ this fraction of the night's MEDIAN density over #1943-qualifying bins. When the optical
+    /// sensor loses contact, the beat detector emits a full, plausible-looking bin of depressed HR
+    /// while R-R logging nearly stops: #1943 cannot see that (n=300, ~42 bpm on 2026-07-22, true ~57).
+    /// Basis: one WHOOP 4.0, 9 nights. Healthy winning bins sat at 0.67–1.05× median, artifact bins at
+    /// 0.03×. Under-constrained; revisit as data accumulates.
+    public static let rhrRRGateFrac: Double = 0.4
+    /// Below this night-median R-R density the RR gate is INACTIVE (no reliable per-night reference,
+    /// e.g. R-R stream off or imported data), and the result is byte-identical to #1943 alone.
+    public static let rhrMinNightRRDensityToGate: Double = 0.1
 
     // MARK: - Stage 0 constants (sleep.py)
 
@@ -697,7 +708,7 @@ public enum SleepStager {
             out.append(SleepSession(start: p.start, end: p.end,
                                     efficiency: efficiency(start: p.start, end: p.end, stages: stages),
                                     stages: stages,
-                                    restingHR: sessionRestingHR(start: p.start, end: p.end, hr: hrS),
+                                    restingHR: sessionRestingHR(start: p.start, end: p.end, hr: hrS, rr: rrS),
                                     avgHRV: sessionAvgHRV(start: p.start, end: p.end, rr: rrS),
                                     hrOnly: true))
         }
@@ -1552,7 +1563,7 @@ public enum SleepStager {
             // Daytime false-sleep guard (#90): a window centered in the local daytime band
             // must clear a stricter bar (≥daytimeMinSleepMin AND a real resting-HR dip).
             // Overnight windows skip this entirely. restingHR is computed here (reused below).
-            let resting = sessionRestingHR(start: p.start, end: p.end, hr: hrS)
+            let resting = sessionRestingHR(start: p.start, end: p.end, hr: hrS, rr: rrS)
             let continuesChain = chainPrevEnd.map { p.start - $0 <= continuationGapS } ?? false
             let isNightTail = continuesChain && chainFromOvernight   // the night's tail, not a nap
             // H7 (#531): when the prior accepted chain BEGAN overnight, its wake (`chainPrevEnd`) anchors the
@@ -2911,9 +2922,12 @@ public enum SleepStager {
             + "gated=\(gatedFloor.map(String.init) ?? "nil") shipped=\(shippedFloor) gateMoved=\(moved)"
     }
 
-    static func sessionRestingHR(start: Int, end: Int, hr: [HRSample]) -> Int? {
+    static func sessionRestingHR(start: Int, end: Int, hr: [HRSample], rr: [RRInterval] = []) -> Int? {
         let seg = hr.filter { $0.ts >= start && $0.ts <= end }
         guard !seg.isEmpty else { return nil }
+        // Fork RR-density gate (see `rhrRRGateFrac`). `rr: []` (the default) leaves it inactive.
+        let rrSeg = rr.filter { $0.ts >= start && $0.ts <= end }
+        var gatedDensity: [Double] = []   // parallel to gatedMeans: R-R count / HR count per bin
         let windowS = 5 * 60
         // #1943: a bin qualifies to WIN the floor only when it is well-populated (≥ rhrMinBinSamples)
         // and its mean is physiologically plausible (≥ rhrMinPlausibleBpm). A one-sample bin at the
@@ -2934,10 +2948,24 @@ public enum SleepStager {
             if !win.isEmpty {
                 let mean = Double(win.reduce(0) { $0 + $1.bpm }) / Double(win.count)
                 allMeans.append(mean)
-                if win.count >= rhrMinBinSamples && mean >= rhrMinPlausibleBpm { gatedMeans.append(mean) }
+                if win.count >= rhrMinBinSamples && mean >= rhrMinPlausibleBpm {
+                    gatedMeans.append(mean)
+                    let rrN = rrSeg.reduce(0) { $0 + (($1.ts >= t && (isFinal || $1.ts < t + windowS)) ? 1 : 0) }
+                    gatedDensity.append(Double(rrN) / Double(win.count))
+                }
             }
             t += windowS
         } while t < end
+        if !rrSeg.isEmpty, !gatedMeans.isEmpty {
+            let sortedD = gatedDensity.sorted()
+            let n = sortedD.count
+            let med = n % 2 == 1 ? sortedD[n / 2] : (sortedD[n / 2 - 1] + sortedD[n / 2]) / 2
+            if med >= rhrMinNightRRDensityToGate {
+                let eligible = zip(gatedMeans, gatedDensity).filter { $0.1 >= rhrRRGateFrac * med }.map { $0.0 }
+                if let m = eligible.min() { return Int(m.rounded()) }
+                // Every #1943 bin failed the RR gate (majority-artifact night): fall through to #1943.
+            }
+        }
         if let m = gatedMeans.min() { return Int(m.rounded()) }
         if let m = allMeans.min() { return Int(m.rounded()) }
         let all = Double(seg.reduce(0) { $0 + $1.bpm }) / Double(seg.count)
