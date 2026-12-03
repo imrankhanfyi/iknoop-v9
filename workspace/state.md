@@ -58,6 +58,21 @@ protocol probes, or AI Coach (the latter conflicts with this fork's permanent ze
 The tracker-recovery plist under `workspace/recovery/` remains deliberately untracked because it
 contains personal health/medication tracker data.
 
+## NEXT PICKUP — iOS build branch `ios/v12-direct` (2026-12-03)
+
+Phone test PASSED (see the next section). The permanent phone build is local branch **`ios/v12-direct`**,
+cut from tag v12.0.0. **It is not pushed, so there is no off-machine copy.** It has 4 commits:
+`1bd498ca` drop NOOPWatch embed · `473df65f` zone-3 workout gate (re-port cf15df50) · `5ddd0bf9` update check
+off by default · `0555d487` RR-density resting-HR gate (re-port 37fa3640; 6 real nights match the fork,
+07-22 42→57). StrandAnalytics `swift test` gives 2142 tests with 0 failures; the NOOPiOS Release build succeeds.
+- Decided: keep the AI/Oura/UpdateChecker code. Only the update check runs unasked, and it now defaults to off. Audit with App Privacy Report.
+- `rhrBinGateDiagnostic` still models #1943 alone. It does not know about the RR gate (log-only).
+- **No current IPA.** Package one from the branch AFTER the SideStore move. Before installing, compare
+  the phone app's bundle ID with `com.noopapp.noop`. The official v12 IPA isn't on disk any more.
+- Open: nights stock v12 already stored may keep a bad resting HR (AnalyticsEngine only fills a nil).
+  Check whether v12 re-analyzes stored sessions on launch or upgrade.
+- Probe harness: `workspace/probes/rhr-v12/` (untracked, reads the container DB read-only).
+
 ## NEXT PICKUP — strap→iPhone direct test (started 2026-11-30)
 
 Plan and pass/fail rules: Claude project memory `noop-direct-phone-plan.md`. State as of 2026-11-30 ~13:30:
