@@ -58,6 +58,37 @@ protocol probes, or AI Coach (the latter conflicts with this fork's permanent ze
 The tracker-recovery plist under `workspace/recovery/` remains deliberately untracked because it
 contains personal health/medication tracker data.
 
+## NEXT PICKUP — SideStore move, PAUSED mid-install (2026-12-04) — deadline ~Dec 7
+
+**Why urgent:** NOOP on the phone runs on AltStore's 7-day signature from about Nov 30. When it lapses,
+the app won't launch and strap collection stops. **Never delete NOOP to "fix" an install**: that erases its
+data. The last phone backup is `iCloud Drive/NOOP/noop-backup-20261203-200407.noopbak`; it was verified intact,
+with HR from 11-30 11:19 to 12-03 12:04 and 3 nights.
+
+Done:
+- iloader 2.4.3 is installed in /Applications (notarized, Coxson Engineering 42Q7QX86GV). LocalDevVPN is on the phone.
+- SideStore was installed via iloader, and the first install died with "no longer available". Likely cause:
+  **AltServer is still running and in login items**, competing for the free Apple ID's certificate (unconfirmed).
+- SideStore sign-in failed with ADI -45063. Fixed with the docs' recipe: On-Device Anisette OFF, server
+  "SideStore (new)", auto-rotation OFF, Remote Server Sync → overrides, Reset adi.pb.
+- The SideStore refresh shows "Repository could not save notification. Source is not authorized", but the badge reads 7 DAYS.
+- The IPA is in iCloud Drive/NOOP; SideStore's picker only sees On My iPhone, so copy it there via Files.
+- **Installing NOOP via SideStore "+" hangs** (bar fills in about 1 s, then stalls), twice. The 2nd time,
+  "Remove App Extensions" was chosen. **Still, View App IDs (10:12) shows `com.noopapp.noop.QVN65PMTJH` and
+  `….widgets` registered with 7 DAYS.** So Apple registration succeeded and the hang is at install-to-phone.
+  AltStore uses the same team (`com.QVN65PMTJH.com.rileytestut.AltStore`), so the AltStore-installed NOOP very likely
+  has the same bundle ID, and an in-place update would keep its data (likely, not proven).
+
+Next, in order:
+1. Does NOOP still open? This was asked and never answered. If it's blocked, collection has already stopped.
+2. Refresh the pairing file: iloader → Manage Pairing File → Place next to SideStore. Restart the phone,
+   reconnect LocalDevVPN, and retry "+".
+3. Fallback: iloader → **Import IPA** (`~/Downloads/noop-v12-ipa/NOOP-ios-unsigned-v12.0.0.ipa`) over USB.
+   Unknown whether SideStore will then auto-refresh it.
+4. Last resort before ~Dec 7: restart AltServer and refresh NOOP via AltStore (+7 days). This may revoke SideStore's cert again.
+- Watch for: a second NOOP icon means a different bundle ID; delete neither. Decline any "revoke certificates" prompt.
+- After the move: delete AltStore, remove AltServer from login items (ask first), then run the 7-day renewal test.
+
 ## NEXT PICKUP — iOS build branch `ios/v12-direct` (2026-12-03)
 
 Phone test PASSED (see the next section). The permanent phone build is local branch **`ios/v12-direct`**,
